@@ -15,5 +15,7 @@
     <tr><td>{{ row.code }} {{ row.title }}</td><td>{{ row.credits }}</td><td>{{ row.mark }}</td><td>{{ classify(row.mark) }}</td></tr>
   {% endfor %}</tbody>
 </table></div>
+<button id="print" type="button">Print my results</button>
+<script src="{{ url_for('static', filename='print.js') }}"></script>
 {% else %}<p>No marks have been entered for you yet.</p>{% endif %}
 {% endblock %}
