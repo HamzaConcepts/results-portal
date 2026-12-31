@@ -11,6 +11,8 @@ pipeline {
     }
 
     environment {
+        // 'practice' deploys to this computer's Docker. 'azure' deploys to the scale set.
+        DEPLOY_TARGET = 'practice'
         AZURE_RG   = 'rg-results-portal-live'
         AZURE_VMSS = 'portal-vmss'
         PORTAL_URL = 'https://20.249.141.99'
@@ -63,7 +65,14 @@ pipeline {
                 }
             }
         }
-        stage('Deployment') {
+        stage('Practice Deployment (not Azure)') {
+            when { environment name: 'DEPLOY_TARGET', value: 'practice' }
+            steps {
+                sh 'bash scripts/deploy-practice.sh "results-portal:$TAG"'
+            }
+        }
+        stage('Azure Deployment') {
+            when { environment name: 'DEPLOY_TARGET', value: 'azure' }
             steps {
                 withCredentials([
                         usernamePassword(credentialsId: 'azure-sp',
@@ -82,7 +91,13 @@ pipeline {
         }
         stage('Verification') {
             steps {
-                sh 'curl --insecure -fsS --retry 5 --retry-all-errors "$PORTAL_URL/" | grep "Results Portal"'
+                sh '''
+                    if [ "$DEPLOY_TARGET" = azure ]; then
+                        curl --insecure -fsS --retry 5 --retry-all-errors "$PORTAL_URL/" | grep "Results Portal"
+                    else
+                        docker exec portal-lb wget -qO- http://127.0.0.1/ | grep "Results Portal"
+                    fi
+                '''
             }
         }
     }

@@ -4,6 +4,7 @@ Every server must see the same data, so in Azure the document is a storage blob.
 On your own computer it is a file.
 """
 import json
+import os
 import threading
 import urllib.error
 import urllib.request
@@ -24,7 +25,9 @@ class FileStore:
         with self.lock:
             state = self.load()
             change(state)
-            self.path.write_text(json.dumps(state))
+            draft = self.path.with_suffix(f".{os.getpid()}.tmp")
+            draft.write_text(json.dumps(state))
+            draft.replace(self.path)  # readers never see a half-written file
 
 
 class BlobStore:

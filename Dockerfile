@@ -7,10 +7,10 @@ COPY app ./app
 
 ARG APP_VERSION=dev
 ENV APP_VERSION=$APP_VERSION \
-    STATE_FILE=/tmp/portal-state.json
+    STATE_FILE=/data/portal-state.json
 EXPOSE 8000
 
-RUN useradd --create-home appuser
+RUN useradd --create-home appuser && mkdir /data && chown appuser /data
 USER appuser
 
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "4", "--access-logfile", "-", "app:create_app()"]
