@@ -10,7 +10,7 @@ A demo university exam results site, with two independent CI/CD pipelines: Jenki
 
 All students and marks are made up. Never enter real records.
 
-**Built with:** Python 3.13, Flask, Docker, Jenkins, GitHub Actions, Azure VM Scale Set, Azure Load Balancer, Azure Blob Storage.
+**Built with:** Python 3.13, Flask, Docker, Jenkins, GitHub Actions, nginx, an Azure virtual machine.
 
 ## Run it
 
@@ -39,7 +39,22 @@ Open http://localhost:8000. Demo student: `S1001`, PIN `4821`. The exams office 
 Both pipelines test the app, build the image and push it to Docker Hub. Then they deploy to one of two targets:
 
 - **Practice (default, not Azure):** two portal servers and a load balancer in local Docker. Jenkins runs them in the Codespace; GitHub Actions runs them briefly on its own runner to check the release.
-- **Azure:** the VM Scale Set. Switch it on by running the scripts in `azure/`, setting `DEPLOY_TARGET = 'azure'` in the `Jenkinsfile`, and adding a GitHub Actions variable `DEPLOY_TARGET` with the value `azure`.
+- **Azure:** the same two servers and load balancer on a Linux virtual machine, with a public address.
+
+### Set up Azure
+
+In [Azure Cloud Shell](https://shell.azure.com) (Bash), on an empty subscription:
+
+```bash
+git clone https://github.com/HamzaConcepts/results-portal.git && cd results-portal && bash azure/setup.sh
+```
+
+The script finds a region and size the account may use, creates the machine, and prints what each pipeline needs. GitHub Actions deploys to Azure once its three variables exist. In Jenkins, choose **Build with Parameters** and `azure`.
+
+- Roll back: run the **Rollback (Azure)** workflow with an older image tag.
+- Delete everything and stop the cost: `az group delete -n rg-results-portal --yes`
+
+### Practice servers
 
 To deploy or roll back the practice servers by hand: `bash scripts/deploy-practice.sh hamzaasif684/results-portal:<tag>`
 
@@ -50,6 +65,6 @@ To deploy or roll back the practice servers by hand: `bash scripts/deploy-practi
 - `Jenkinsfile`, `jenkins/`: pipeline 1 and a local Jenkins server
 - `.github/workflows/`: pipeline 2, plus a manual rollback
 - `scripts/`: the deploy scripts both pipelines share
-- `practice/`: load balancer settings for the practice deployment
+- `practice/`: load balancer settings, and made-up passwords for the practice servers
 - `azure/`: one-time setup, run in Azure Cloud Shell
 - `.devcontainer/`: a GitHub Codespace with Docker and the Azure CLI ready

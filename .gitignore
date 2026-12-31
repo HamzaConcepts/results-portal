@@ -4,3 +4,4 @@ __pycache__/
 portal-state.json
 results.xml
 .env
+portal-url.txt

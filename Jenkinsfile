@@ -10,12 +10,10 @@ pipeline {
         pollSCM('H/2 * * * *')
     }
 
-    environment {
-        // 'practice' deploys to this computer's Docker. 'azure' deploys to the scale set.
-        DEPLOY_TARGET = 'practice'
-        AZURE_RG   = 'rg-results-portal-live'
-        AZURE_VMSS = 'portal-vmss'
-        PORTAL_URL = 'https://20.249.141.99'
+    parameters {
+        // The first choice is the default, also for builds that start by themselves.
+        choice(name: 'DEPLOY_TARGET', choices: ['practice', 'azure'],
+               description: 'practice: this computer. azure: the public virtual machine.')
     }
 
     stages {
@@ -66,25 +64,22 @@ pipeline {
             }
         }
         stage('Practice Deployment (not Azure)') {
-            when { environment name: 'DEPLOY_TARGET', value: 'practice' }
+            when { expression { params.DEPLOY_TARGET != 'azure' } }
             steps {
                 sh 'bash scripts/deploy-practice.sh "results-portal:$TAG"'
             }
         }
         stage('Azure Deployment') {
-            when { environment name: 'DEPLOY_TARGET', value: 'azure' }
+            when { expression { params.DEPLOY_TARGET == 'azure' } }
             steps {
                 withCredentials([
                         usernamePassword(credentialsId: 'azure-sp',
                             usernameVariable: 'AZ_ID', passwordVariable: 'AZ_SECRET'),
-                        string(credentialsId: 'azure-tenant', variable: 'AZ_TENANT'),
-                        usernamePassword(credentialsId: 'dockerhub',
-                            usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
+                        string(credentialsId: 'azure-tenant', variable: 'AZ_TENANT')]) {
                     sh '''
                         az login --service-principal -u "$AZ_ID" -p "$AZ_SECRET" \
                             --tenant "$AZ_TENANT" --output none
-                        echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
-                        bash scripts/deploy.sh "$DH_USER/results-portal:$TAG"
+                        bash scripts/deploy.sh "hamzaasif684/results-portal:$TAG"
                     '''
                 }
             }
@@ -92,8 +87,8 @@ pipeline {
         stage('Verification') {
             steps {
                 sh '''
-                    if [ "$DEPLOY_TARGET" = azure ]; then
-                        curl --insecure -fsS --retry 5 --retry-all-errors "$PORTAL_URL/" | grep "Results Portal"
+                    if [ "${DEPLOY_TARGET:-practice}" = azure ]; then
+                        curl -fsS --retry 5 --retry-all-errors "$(cat portal-url.txt)/" | grep "Results Portal"
                     else
                         docker exec portal-lb wget -qO- http://127.0.0.1/ | grep "Results Portal"
                     fi
