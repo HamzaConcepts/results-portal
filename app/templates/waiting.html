@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not released yet{% endblock %}
+{% block content %}
+<h2>Your login works, but results are not out yet</h2>
+{% if override == "closed" %}
+<p>The exams office has put the release on hold.</p>
+{% else %}
+<p>Come back on {{ release_at.day }} {{ release_at.strftime("%B %Y") }} at {{ release_at.strftime("%H:%M") }} UK time.</p>
+{% endif %}
+{% endblock %}

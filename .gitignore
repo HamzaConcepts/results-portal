@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+portal-state.json
+portal-secrets.env
+results.xml
+.env

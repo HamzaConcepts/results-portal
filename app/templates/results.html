@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}My results{% endblock %}
+{% block content %}
+<h2>My results</h2>
+<p>{{ name }} · {{ student_id }}</p>
+{% if summary %}
+<div class="stats">
+  <div><span>Average</span><strong>{{ summary.average }}</strong></div>
+  <div><span>Overall</span><strong>{{ summary.classification }}</strong></div>
+  <div><span>Modules passed</span><strong>{{ summary.passed }} of {{ summary.total }}</strong></div>
+</div>
+<div class="scroll"><table>
+  <thead><tr><th>Module</th><th>Credits</th><th>Mark</th><th>Class</th></tr></thead>
+  <tbody>{% for row in rows %}
+    <tr><td>{{ row.code }} {{ row.title }}</td><td>{{ row.credits }}</td><td>{{ row.mark }}</td><td>{{ classify(row.mark) }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p>No marks have been entered for you yet.</p>{% endif %}
+{% endblock %}

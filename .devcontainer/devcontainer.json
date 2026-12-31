@@ -1,0 +1,15 @@
+{
+  "name": "results-portal",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {},
+    "ghcr.io/devcontainers/features/azure-cli:1": {}
+  },
+  "containerEnv": { "DH": "hamzaasif684" },
+  "postCreateCommand": "pip install -r requirements-dev.txt",
+  "forwardPorts": [8080, 8000],
+  "portsAttributes": {
+    "8080": { "label": "Jenkins" },
+    "8000": { "label": "Portal (local)" }
+  }
+}

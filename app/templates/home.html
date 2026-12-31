@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  {% if released %}
+  <h2>Results are out</h2>
+  <p>Log in with your student ID and PIN to see your marks.</p>
+  {% elif override == "closed" %}
+  <h2>Results are on hold</h2>
+  <p>The exams office has paused the release. Please check back later.</p>
+  {% else %}
+  <h2>Results open on {{ release_at.day }} {{ release_at.strftime("%B %Y") }}</h2>
+  <p>Marks appear at {{ release_at.strftime("%H:%M") }} UK time. You can log in now to check that your PIN works.</p>
+  {% endif %}
+  <a class="button" href="{{ url_for('results') }}">See my results</a>
+</section>
+<h2>On the day</h2>
+<ol>
+  <li><strong>{{ release_at.strftime("%H:%M") }}:</strong> marks open to students, unless the exams office holds them.</li>
+  <li><strong>Straight after:</strong> check every module and your overall average.</li>
+  <li><strong>If a mark looks wrong:</strong> contact your department and quote your student ID and the module code.</li>
+</ol>
+<h2>Who is answering?</h2>
+<p>A load balancer shares visitors between several servers. Send 20 requests to see which ones reply.</p>
+<button id="spread" type="button">Send 20 requests</button>
+<ul id="tally" aria-live="polite"></ul>
+<h2>Common questions</h2>
+<details><summary>How is my average worked out?</summary><p>Each mark counts in proportion to the module’s credits, so a 40-credit project counts four times as much as a 10-credit module.</p></details>
+<details><summary>What is the pass mark?</summary><p>40 out of 100 in each module.</p></details>
+<details><summary>Can anyone else see my marks?</summary><p>Other students cannot. The exams office can see module averages here.</p></details>
+<script src="{{ url_for('static', filename='servers.js') }}"></script>
+{% endblock %}

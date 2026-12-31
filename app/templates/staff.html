@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Exams office{% endblock %}
+{% block content %}
+<h2>Exams office</h2>
+<section class="card">
+  <h3>Release: {{ "students can see results" if released else "results are hidden" }}</h3>
+  <p>{% if override %}Set by hand.{% else %}Following the timetable: {{ release_at.day }} {{ release_at.strftime("%B %Y, %H:%M") }} UK time.{% endif %}</p>
+  <form method="post" action="{{ url_for('set_release') }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button name="choice" value="open">Release now</button>
+    <button name="choice" value="closed" class="secondary">Hold results</button>
+    <button name="choice" value="timetable" class="secondary">Follow timetable</button>
+  </form>
+</section>
+<section class="card">
+  <h3>Upload marks</h3>
+  <p>CSV with the columns <code>student_id,module_code,mark</code>. If any line is wrong, nothing is saved.</p>
+  <form method="post" action="{{ url_for('upload_marks') }}" enctype="multipart/form-data" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="file" name="file" accept=".csv" aria-label="Marks CSV" required>
+    <button>Upload</button>
+  </form>
+</section>
+<h3>Module summary</h3>
+<div class="scroll"><table>
+  <thead><tr><th>Module</th><th>Marks</th><th>Average</th><th>Passed</th></tr></thead>
+  <tbody>{% for m in modules %}
+    <tr><td>{{ m.code }} {{ m.title }}</td><td>{{ m.entries }}</td><td>{{ m.average if m.average is not none else "–" }}</td><td>{{ m.passes }} of {{ m.entries }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}
