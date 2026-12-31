@@ -27,5 +27,6 @@ th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid v
 details { border-bottom: 1px solid var(--line); padding: 12px 0; }
 summary { cursor: pointer; font-weight: 600; }
 .muted, footer { color: var(--muted); }
-footer { padding-block: 40px 24px; font-size: .9rem; overflow-wrap: anywhere; }
+footer.wrap { padding-block: 40px 24px; font-size: .9rem; overflow-wrap: anywhere; }
 @media print { nav, main button { display: none; } header { background: none; color: var(--ink); } }
+#print { margin-top: 20px; }
