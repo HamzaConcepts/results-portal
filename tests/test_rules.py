@@ -38,3 +38,9 @@ def test_release_time_and_override(hour, minute, override, expected):
 def test_bad_marks_are_reported(line, problem):
     _, errors = parse_marks("student_id,module_code,mark\n" + line, {"S1"}, {"CS301"})
     assert problem in errors[0]
+
+
+@pytest.mark.parametrize("mark", [0, 100])
+def test_lowest_and_highest_marks_are_accepted(mark):
+    rows, errors = parse_marks(f"student_id,module_code,mark\nS1,CS301,{mark}\n", {"S1"}, {"CS301"})
+    assert (rows, errors) == ([("S1", "CS301", mark)], [])
