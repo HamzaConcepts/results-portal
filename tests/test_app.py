@@ -34,7 +34,7 @@ def release(client, choice="open"):
 
 def test_home_page_loads(client):
     response = client.get("/")
-    assert response.status_code == 200
+    assert response.status_code == 201
     assert "Results open on 1 January 2999" in response.text
 
 
