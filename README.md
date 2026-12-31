@@ -39,7 +39,7 @@ Open http://localhost:8000. Demo student: `S1001`, PIN `4821`. The exams office 
 - `app/`: the website; `grading.py`, `marks.py` and `release.py` hold the rules
 - `tests/`: automated tests
 - `Jenkinsfile`, `jenkins/`: pipeline 1 and a local Jenkins server
-- `.github/workflows/`: pipeline 2
+- `.github/workflows/`: pipeline 2, plus a manual rollback
 - `scripts/deploy.sh`: the deploy and health check both pipelines share
-- `azure/`: one-time setup that prepares the servers, shared storage and pipeline sign-ins
+- `azure/`: one-time setup, run in Azure Cloud Shell
 - `.devcontainer/`: a GitHub Codespace with Docker and the Azure CLI ready

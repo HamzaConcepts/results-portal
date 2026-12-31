@@ -3,5 +3,4 @@
 **/__pycache__
 .pytest_cache
 portal-state.json
-portal-secrets.env
 .env

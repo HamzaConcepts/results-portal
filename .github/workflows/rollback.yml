@@ -1,0 +1,40 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Known-good image tag, for example actions-12-abc1234
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_RG: rg-results-portal-live
+      AZURE_VMSS: portal-vmss
+      PORTAL_URL: https://20.249.141.99
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/results-portal:${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Redeploy and verify
+        run: bash scripts/deploy.sh "$IMAGE"

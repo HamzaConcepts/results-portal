@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup, run by a person who is signed in with "az login".
+# One-time setup. Run it in Azure Cloud Shell (Bash), which is already signed in.
 # Gives each pipeline its own Azure identity, limited to this project's resource group.
 # Usage: bash azure/connect-pipelines.sh <github-owner>/<repository>
 set -euo pipefail
@@ -33,7 +33,7 @@ Add these in GitHub under Settings > Secrets and variables > Actions > Variables
   AZURE_CLIENT_ID        $CLIENT_ID
   AZURE_TENANT_ID        $TENANT
   AZURE_SUBSCRIPTION_ID  $SUB
-  DOCKERHUB_USERNAME     ${DH:-your Docker Hub username}
+  DOCKERHUB_USERNAME     ${DH:-hamzaasif684}
 and this one under Secrets:
   DOCKERHUB_TOKEN        your github-actions Docker Hub token
 
@@ -42,6 +42,6 @@ TEXT
 echo "Jenkins: a service principal. Its password is shown once, so copy it straight into Jenkins."
 if ! az ad sp create-for-rbac --name results-portal-jenkins --role "$ROLE" --scopes "$SCOPE" \
      --query '{"azure-sp username":appId, "azure-sp password":password, "azure-tenant":tenant}' -o yaml; then
-  echo "Your university blocks this step. GitHub Actions is ready; Jenkins needs another sign-in." >&2
+  echo "This Azure account may not create app sign-ins. GitHub Actions is ready; Jenkins needs another sign-in." >&2
   exit 1
 fi
