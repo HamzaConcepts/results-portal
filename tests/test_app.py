@@ -94,3 +94,8 @@ def test_health_reports_version(client):
 def test_server_name_is_reported(client):
     client.application.config["SERVER_NAME_SHOWN"] = "vm-1"
     assert client.get("/server").json == {"server": "vm-1"}
+
+
+def test_results_can_be_printed(client):
+    release(client)
+    assert "Print my results" in student_login(client).text
