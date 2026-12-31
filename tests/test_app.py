@@ -99,3 +99,8 @@ def test_server_name_is_reported(client):
 def test_results_can_be_printed(client):
     release(client)
     assert "Print my results" in student_login(client).text
+
+
+def test_highest_mark_is_shown(client):
+    release(client)
+    assert "Highest mark: 78" in student_login(client).text

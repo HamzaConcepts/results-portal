@@ -9,6 +9,7 @@
   <div><span>Overall</span><strong>{{ summary.classification }}</strong></div>
   <div><span>Modules passed</span><strong>{{ summary.passed }} of {{ summary.total }}</strong></div>
 </div>
+<p>Highest mark: {{ rows|map(attribute="mark")|max }}</p>
 <div class="scroll"><table>
   <thead><tr><th>Module</th><th>Credits</th><th>Mark</th><th>Class</th></tr></thead>
   <tbody>{% for row in rows %}
