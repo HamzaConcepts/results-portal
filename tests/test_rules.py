@@ -43,4 +43,4 @@ def test_bad_marks_are_reported(line, problem):
 @pytest.mark.parametrize("mark", [0, 100])
 def test_lowest_and_highest_marks_are_accepted(mark):
     rows, errors = parse_marks(f"student_id,module_code,mark\nS1,CS301,{mark}\n", {"S1"}, {"CS301"})
-    assert (rows, errors) == ([("S1", "CS301", mark + 1)], [])
+    assert (rows, errors) == ([("S1", "CS301", mark)], [])
